@@ -13,6 +13,8 @@ Atualizado com base nas fotos das peças do laboratório (kit UNISATC).
 | Leitor RFID RC522 | ✅ | **Os 8 pinos já estão soldados**: não precisa soldar |
 | Servo SG90 (Tower Pro) | ✅ (2) | Usamos 1, o outro é reserva. Tem as pecinhas brancas (braço). |
 | Buzzer | ✅ (2) | Cilindros pretos. Usamos 1. |
+| Cabo USB (azul) | ✅ | Visto no vídeo de 28/11 |
+| Fios jumper | ✅ (vários) | Visto no vídeo de 28/11. **Separar os bons**: descartar os que têm fiozinhos desfiados ou pontas soltas. Precisamos de ~11 macho-fêmea e ~12 macho-macho. |
 
 ## ❌ Peças que NÃO servem (já testadas nas fotos)
 
@@ -28,9 +30,6 @@ Atualizado com base nas fotos das peças do laboratório (kit UNISATC).
 
 | Peça | Importância | Observação |
 |---|---|---|
-| **Fios jumper macho-fêmea** (~15) | ⭐ **Essencial** | Para ligar o display e o leitor RFID |
-| **Fios jumper macho-macho** (~10) | ⭐ **Essencial** | Ligações na protoboard |
-| **Cabo USB** do Arduino | ⭐ **Essencial** | Para gravar o programa |
 | LED de **4 perninhas branco/fosco** (RGB) | Opcional | Tinha na caixa de plástico, canto de baixo à direita. Um só faz verde e vermelho. |
 | Ou: 1 LED vermelho + 1 LED verde comuns | Opcional | Alternativa ao RGB |
 | 2 resistores de 220 Ω a 1 kΩ | Opcional | Só se usar LED |

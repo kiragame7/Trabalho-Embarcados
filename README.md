@@ -39,7 +39,7 @@ administrador (ou segurar o botão por 3 s) abre o menu para cadastrar ou exclui
 - [x] Código completo
 - [x] Simulação no Wokwi funcionando
 - [x] Peças conferidas: Arduino, protoboard, display I2C, leitor RFID (com pinos soldados), servo, buzzer, chaveiros
-- [ ] Conseguir **fios jumper** (macho-fêmea e macho-macho) e cabo USB
+- [x] Fios jumper e cabo USB (conferidos no vídeo de 28/11)
 - [ ] (Opcional) LED RGB ou LEDs verde/vermelho + resistores + botão
 - [ ] Passo 2: display funcionando (`Teste1_LCD`)
 - [ ] Passo 3: leitor funcionando e UIDs anotados (`Teste2_RFID`)
