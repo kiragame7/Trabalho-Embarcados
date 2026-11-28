@@ -23,6 +23,19 @@ Assim, se algo der errado, sabemos exatamente onde está o problema.
 
 ---
 
+## Passo 0.5: Usar fios desfiados com segurança
+
+Se só houver fios desfiados, dá para usar com estes cuidados:
+
+1. **Torcer** os fiozinhos soltos bem apertados e **enrolar com fita isolante** (ou durex), para não
+   encostarem em outro fio.
+2. **Testar cada fio** com `testes/Teste0_Fios/Teste0_Fios.ino`: o buzzer apita quando o fio está bom.
+   **Mexa nas pontas** durante o teste; se o apito falhar, o fio tem mau contato.
+3. Usar os **melhores fios** nas ligações mais importantes: **5V, GND, 3.3V** e o **leitor RFID**.
+4. **Encaixar o leitor e o display direto na protoboard**, pelos pinos deles, e ligar a protoboard ao
+   Arduino com fios **macho-macho**. Assim quase não precisa de fio macho-fêmea.
+5. Depois de montar, **não mexer mais** nos fios; se algo parar, mexa em cada fio para achar o culpado.
+
 ## Passo 1: Trilhos de energia da protoboard
 
 A protoboard tem nas bordas duas linhas compridas: **vermelha (+)** e **azul (−)**.
