@@ -209,27 +209,20 @@ Tudo bem: o projeto funciona sem eles (veja `INVENTARIO.md`).
 
 ---
 
-## Passo 8: Programa final
+## Passo 8: Programa final (entrega)
 
-1. Abra `firmware/SmartAccess/SmartAccess.ino`.
-2. Mude estas linhas no começo do código:
-
-```cpp
-#define MODO_SIMULACAO 0          // 0 = leitor RFID de verdade
-
-const byte ENDERECO_LCD = 0x27;   // o endereço anotado no Passo 2
-
-const byte UID_ADMIN[4] = {0x__, 0x__, 0x__, 0x__};  // chaveiro do CHEFE (Passo 3)
-
-const bool LED_ANODO_COMUM = false;  // true só se o LED RGB for anodo comum (Passo 6)
-```
-
-3. Envie para o Arduino.
+1. Abra `firmware/SmartAccess_Final/SmartAccess_Final.ino`, copie, cole no Arduino IDE e envie.
+2. Se o display não mostrar nada, troque `#define ENDERECO_LCD 0x27` por `0x3F` (o Diagnóstico mostra o endereço).
+3. **Primeiro uso:** a tela mostra "PRIMEIRO USO / Passe o CHEFE". Encoste o chaveiro que será o chefe.
 4. **Cadastrar o chaveiro autorizado:**
-   1. Encoste o chaveiro do **chefe** → "ADMIN: CADASTRAR"
-   2. Encoste o chaveiro **nº 2** → "CADASTRADO!"
-   3. Encoste o chaveiro do **chefe** de novo → sai do menu
+   1. Encoste o **chefe** → "MODO ADMIN"
+   2. Encoste o chaveiro **nº 2** → "CARTAO SALVO!"
+   3. Encoste o **chefe** de novo → sai do modo admin
 5. Teste: o nº 2 abre a porta e o nº 3 é negado.
+6. **Quando comprarem o botão e os LEDs:** apaguem as `//` das linhas marcadas com
+   "descomentar quando tiver" (e o bloco `/* ... */` do botão).
+
+Monitor Serial (9600): `L` = listar cartões, `X` = apagar tudo e cadastrar um novo chefe.
 
 ---
 
@@ -243,11 +236,11 @@ const bool LED_ANODO_COMUM = false;  // true só se o LED RGB for anodo comum (P
 | T04 | Desconhecido 3 vezes | BLOQUEADO com contagem de 30 s | [ ] |
 | T05 | Autorizado durante o bloqueio | Não abre | [ ] |
 | T06 | Esperar 30 s | Volta à tela inicial | [ ] |
-| T07 | Chaveiro do chefe | Menu "ADMIN: CADASTRAR" | [ ] |
+| T07 | Chaveiro do chefe | "MODO ADMIN" | [ ] |
 | T08 | Cadastrar o nº 3 | Passa a abrir a porta | [ ] |
 | T09 | Desligar e religar o USB | O nº 3 continua abrindo (EEPROM) | [ ] |
-| T10 | Chefe → botão (EXCLUIR) → nº 3 | O nº 3 volta a ser negado | [ ] |
-| T11 | Segurar o botão 3 s | Entra no menu admin | [ ] |
+| T10 | Chefe → nº 3 (já cadastrado) → chefe | "CARTAO EXCLUIDO"; o nº 3 volta a ser negado | [ ] |
+| T11 | (com botão) Apertar o botão de saída | A porta abre | [ ] |
 | T12 | Abrir e fechar 10 vezes | Nada trava nem reinicia | [ ] |
 
 ---

@@ -59,20 +59,22 @@ perto, ele lê o número e procura na lista:
 
 ## 5. O administrador ("o chefe")
 
-Existe um **chaveiro do chefe**. Ele não abre a porta: abre um **menu para mexer na lista**.
+Existe um **chaveiro do chefe**. Ele não abre a porta: abre o **modo administrador**.
 
-- Encostou o chaveiro do chefe → a tela mostra **"ADMIN: CADASTRAR"**.
-- Encostou outro chaveiro → esse chaveiro **entra na lista** e passa a abrir a porta.
-- Apertou o botão → muda para **"ADMIN: EXCLUIR"**. O próximo chaveiro encostado **sai da lista**.
-- Encostou o chaveiro do chefe de novo → sai do menu.
-- Ficou 15 segundos sem fazer nada → sai do menu sozinho.
-
-**Outra forma de entrar no menu:** **segurar o botão por 3 segundos**. Serve caso não haja
-chaveiros suficientes.
+- **Primeira vez que o sistema liga:** a tela pede "Passe o CHEFE". O primeiro chaveiro encostado
+  vira o chefe e fica salvo na memória.
+- Encostou o chaveiro do chefe → a tela mostra **"MODO ADMIN"**.
+- Encostou um chaveiro **novo** → ele é **cadastrado** ("CARTAO SALVO!").
+- Encostou um chaveiro **que já estava cadastrado** → ele é **excluído** ("CARTAO EXCLUIDO").
+- Encostou o chaveiro do chefe de novo → sai do modo administrador.
+- Ficou 15 segundos sem fazer nada → sai sozinho.
 
 Assim dá para dar e tirar permissão de pessoas **sem mexer no código**.
 
-**Apagar tudo:** segurar o botão enquanto liga o Arduino apaga todos os cadastros.
+**Apagar tudo (inclusive o chefe):** no Monitor Serial, digitar `X`. Para ver a lista: digitar `L`.
+
+**Botão (quando tivermos):** vira o **botão de saída**, que abre a porta por dentro, como nas portas
+de prédios.
 
 ---
 
@@ -105,15 +107,17 @@ acontece. Não precisa digitar nada lá.
 | **Servo** | Motor que gira até um ângulo exato (0° = fechado, 90° = aberto) |
 | **Entrada digital** | Algo que o Arduino **lê** como ligado/desligado (o botão) |
 | **Saída digital** | Algo que o Arduino **liga/desliga** (LED, buzzer) |
-| **millis()** | O "relógio" do Arduino; usamos para contar tempo sem travar o programa |
-| **Máquina de estados** | O sistema sempre está em **um** modo: esperando, porta aberta, negado, bloqueado ou admin |
+| **delay()** | Faz o Arduino esperar (ex.: porta aberta por 4 s). Simples, mas trava o programa enquanto espera |
+| **millis()** | O "relógio" do Arduino; usamos para o modo admin sair sozinho após 15 s |
+| **EEPROM** | (ver acima) Guarda o chefe e a lista de chaveiros |
 
 ### Perguntas prováveis
 
 - **Por que RFID?** Permite identificar pessoas sem contato e mostra comunicação SPI.
 - **Como sabe se o cartão é válido?** Lê o UID e compara com a lista salva na EEPROM.
-- **Por que `millis()` e não `delay()`?** O `delay()` congela o Arduino; com `millis()` ele continua
-  lendo cartões e o botão enquanto conta o tempo.
+- **Por que usaram `delay()`?** Deixa o código mais simples de entender. Enquanto a porta está
+  aberta ou o sistema bloqueado, não precisamos ler outros chaveiros. No modo admin usamos
+  `millis()` porque ele precisa continuar lendo chaveiros enquanto conta os 15 segundos.
 - **Diferença entre SPI e I2C?** SPI usa mais fios e é mais rápido; I2C usa só 2 fios
   compartilhados, e cada aparelho tem um "endereço" (o display é 0x27).
 - **É seguro de verdade?** Não. O UID pode ser copiado. É um protótipo para aprender; um sistema
