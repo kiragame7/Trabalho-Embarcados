@@ -23,6 +23,29 @@ Assim, se algo der errado, sabemos exatamente onde está o problema.
 
 ---
 
+## Quantos fios de cada tipo
+
+**Fêmea-fêmea: nenhum.** O Arduino e a protoboard já têm buracos (fêmea).
+
+### Opção A: display e leitor ligados direto nos fios
+| Peça | Macho-fêmea | Macho-macho |
+|---|---:|---:|
+| Energia da protoboard (5V e GND) | 0 | 2 |
+| Display LCD | 4 | 0 |
+| Leitor RFID | 7 | 0 |
+| Servo (o conector dele é fêmea) | 0 | 3 |
+| Buzzer | 0 | 2 |
+| **Total essencial** | **11** | **7** |
+| + LEDs verde e vermelho (opcional) | 0 | 4 |
+| + Botão (opcional) | 0 | 2 |
+| **Total com tudo** | **11** | **13** |
+
+### Opção B: display e leitor espetados na protoboard
+Os 11 macho-fêmea viram macho-macho: **0 macho-fêmea** e **18 macho-macho** (essencial) ou
+**24 macho-macho** (com tudo).
+
+**Separe 3 a 5 fios de reserva** de cada tipo, por causa dos fios desfiados.
+
 ## Passo 0.5: Usar fios desfiados com segurança
 
 Se só houver fios desfiados, dá para usar com estes cuidados:
