@@ -19,3 +19,7 @@
 - [Access Control System: Arduino UNO + RFID RC522 + 9g Servo Motor + LCD 16x2 I2C](https://www.youtube.com/watch?v=Xe4xRz6woqE)
 - [RFID-RC522 on Arduino with LCD i2c display](https://www.youtube.com/watch?v=rMmql6opl-M)
 - [Arduino Uno with RFID control servo](https://www.youtube.com/watch?v=f2yzKIPgIk0)
+
+## 4. Outros (adicionados em 29/11)
+- [FECHADURA Eletrônica com ARDUINO - RFID e TECLADO](https://www.youtube.com/watch?v=rtb9KZcHMQ0) (português; usa teclado, que nós não usamos)
+- [Control a Servo Motor with Arduino using RFID and LCD Display](https://www.youtube.com/watch?v=edePDS7EKv4) (inglês)
