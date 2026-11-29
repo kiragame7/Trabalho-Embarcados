@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Montagem SmartAccess</title>
+<style>
+body{margin:0;background:#fff;font-family:Arial,Helvetica,sans-serif;color:#1d1d1f}
+#page{width:1000px;padding-bottom:26px;background:#fff}
+.top{background:#13294b;color:#fff;padding:20px 28px 16px}
+.passo{font-size:18px;letter-spacing:1px;color:#ffd54f;font-weight:bold}
+h1{font-size:34px;margin:4px 0 6px}
+.sub{font-size:19px;color:#dfe6f2;line-height:1.35}
+table{border-collapse:collapse;margin:6px 28px 0;width:944px;font-size:19px}
+td,th{border-bottom:1px solid #ddd;padding:9px 8px;text-align:left;vertical-align:middle}
+th{background:#f2f2f2;font-size:15px;text-transform:uppercase;color:#555}
+.badge{display:inline-block;width:32px;height:32px;border-radius:50%;color:#fff;font-weight:bold;text-align:center;line-height:32px;font-size:17px;border:2px solid #fff;box-shadow:0 0 0 1px #999}
+.tip{margin:14px 28px 0;padding:13px 18px;border-radius:10px;font-size:19px;line-height:1.4}
+.ok{background:#e8f5e9;border:2px solid #43a047}
+.warn{background:#fff3e0;border:2px solid #fb8c00}
+.danger{background:#ffebee;border:2px solid #e53935}
+b.big{font-size:21px}
+</style></head>
+<body><div id="page"></div>
+<script>
+// ---------------------------------------------------------------- Arduino pins
+const L = {IOREF:330, RESET:356, V33:382, V5:408, GND1:434, GND2:460, VIN:486, A0:560, A1:586, A2:612, A3:638, A4:664, A5:690};
+const Lname = {IOREF:'IOREF',RESET:'RESET',V33:'3.3V',V5:'5V',GND1:'GND',GND2:'GND',VIN:'VIN',A0:'A0',A1:'A1',A2:'A2',A3:'A3',A4:'A4',A5:'A5'};
+const R = {AREF:260, GNDt:286, D13:312, D12:338, D11:364, D10:390, D9:416, D8:442, D7:500, D6:526, D5:552, D4:578, D3:604, D2:630, D1:656, D0:682};
+const Rname = {AREF:'AREF',GNDt:'GND',D13:'13',D12:'12',D11:'~11',D10:'~10',D9:'~9',D8:'8',D7:'7',D6:'~6',D5:'~5',D4:'4',D3:'~3',D2:'2',D1:'TX 1',D0:'RX 0'};
+const LX = 118, RX = 402, BLUE = 468, RED = 502;
+
+// ---------------------------------------------------------------- Wires (numbered globally)
+const WIRES = [
+ {n:1, s:1, c:'#e53935', pts:[[LX,L.V5],[75,L.V5],[75,940],[RED,940]], de:'Arduino <b>5V</b>', para:'Linha <b style="color:#e53935">VERMELHA (+)</b> da protoboard', tipo:'macho-macho', pin:'L:V5'},
+ {n:2, s:1, c:'#333333', pts:[[RX,R.GNDt],[BLUE,R.GNDt]], de:'Arduino <b>GND</b> (ao lado do pino 13)', para:'Linha <b style="color:#1e63d6">AZUL (−)</b> da protoboard', tipo:'macho-macho', pin:'R:GNDt'},
+
+ {n:3, s:2, c:'#333333', pts:[[694,205],[BLUE,205]], de:'Display <b>GND</b>', para:'Linha <b style="color:#1e63d6">AZUL (−)</b>', tipo:'macho-fêmea'},
+ {n:4, s:2, c:'#e53935', pts:[[694,230],[RED,230]], de:'Display <b>VCC</b>', para:'Linha <b style="color:#e53935">VERMELHA (+)</b>', tipo:'macho-fêmea'},
+ {n:5, s:2, c:'#1e88e5', pts:[[694,255],[600,255],[600,960],[60,960],[60,L.A4],[LX,L.A4]], de:'Display <b>SDA</b>', para:'Arduino <b>A4</b>', tipo:'macho-fêmea', pin:'L:A4'},
+ {n:6, s:2, c:'#8e24aa', pts:[[694,280],[615,280],[615,975],[45,975],[45,L.A5],[LX,L.A5]], de:'Display <b>SCL</b>', para:'Arduino <b>A5</b>', tipo:'macho-fêmea', pin:'L:A5'},
+
+ {n:7, s:3, c:'#43a047', pts:[[690,380],[575,380],[575,R.D10],[RX,R.D10]], de:'Leitor <b>SDA</b>', para:'Arduino pino <b>10</b>', tipo:'macho-fêmea', pin:'R:D10'},
+ {n:8, s:3, c:'#f9a825', pts:[[690,405],[530,405],[530,R.D13],[RX,R.D13]], de:'Leitor <b>SCK</b>', para:'Arduino pino <b>13</b>', tipo:'macho-fêmea', pin:'R:D13'},
+ {n:9, s:3, c:'#00acc1', pts:[[690,430],[560,430],[560,R.D11],[RX,R.D11]], de:'Leitor <b>MOSI</b>', para:'Arduino pino <b>11</b>', tipo:'macho-fêmea', pin:'R:D11'},
+ {n:10,s:3, c:'#ec407a', pts:[[690,455],[545,455],[545,R.D12],[RX,R.D12]], de:'Leitor <b>MISO</b>', para:'Arduino pino <b>12</b>', tipo:'macho-fêmea', pin:'R:D12'},
+ {n:11,s:3, c:'#333333', pts:[[690,505],[BLUE,505]], de:'Leitor <b>GND</b>', para:'Linha <b style="color:#1e63d6">AZUL (−)</b>', tipo:'macho-fêmea'},
+ {n:12,s:3, c:'#6d4c41', pts:[[690,530],[590,530],[590,R.D9],[RX,R.D9]], de:'Leitor <b>RST</b>', para:'Arduino pino <b>9</b>', tipo:'macho-fêmea', pin:'R:D9'},
+ {n:13,s:3, c:'#ff6d00', pts:[[690,555],[630,555],[630,1000],[30,1000],[30,L.V33],[LX,L.V33]], de:'Leitor <b>3.3V</b>', para:'Arduino <b>3.3V</b> &nbsp;⚠️ NUNCA no 5V', tipo:'macho-fêmea', pin:'L:V33'},
+
+ {n:14,s:4, c:'#c0a000', pts:[[806,752],[806,790],[660,790],[660,R.D4],[RX,R.D4]], de:'Buzzer perninha <b>LONGA (+)</b>', para:'Arduino pino <b>4</b>', tipo:'macho-macho', pin:'R:D4'},
+ {n:15,s:4, c:'#333333', pts:[[834,746],[834,815],[BLUE,815]], de:'Buzzer perninha <b>curta (−)</b>', para:'Linha <b style="color:#1e63d6">AZUL (−)</b>', tipo:'macho-macho'},
+
+ {n:16,s:5, c:'#5d4037', pts:[[760,850],[BLUE,850]], de:'Servo fio <b>MARROM</b>', para:'Linha <b style="color:#1e63d6">AZUL (−)</b>', tipo:'macho-macho'},
+ {n:17,s:5, c:'#e53935', pts:[[760,875],[RED,875]], de:'Servo fio <b>VERMELHO</b>', para:'Linha <b style="color:#e53935">VERMELHA (+)</b>', tipo:'macho-macho'},
+ {n:18,s:5, c:'#ff8f00', pts:[[760,900],[675,900],[675,R.D3],[RX,R.D3]], de:'Servo fio <b>LARANJA</b>', para:'Arduino pino <b>3</b>', tipo:'macho-macho', pin:'R:D3'},
+];
+
+// ---------------------------------------------------------------- helpers
+const pts2str = p => p.map(q=>q.join(',')).join(' ');
+function wireSvg(w, mode){
+  if(mode==='fade') return `<polyline points="${pts2str(w.pts)}" fill="none" stroke="#b0b6bd" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/>`;
+  let s = `<polyline points="${pts2str(w.pts)}" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s += `<polyline points="${pts2str(w.pts)}" fill="none" stroke="${w.c}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;
+  return s;
+}
+function badge(x,y,n,c){
+  return `<circle cx="${x}" cy="${y}" r="15" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+6}" font-size="16" font-weight="bold" fill="#fff" text-anchor="middle">${n}</text>`;
+}
+function wireBadges(w){
+  const a=w.pts[0], b=w.pts[w.pts.length-1];
+  return badge(a[0],a[1],w.n,w.c)+badge(b[0],b[1],w.n,w.c);
+}
+
+function arduino(hl){
+  let s = '';
+  s += `<rect x="100" y="160" width="320" height="760" rx="18" fill="#1b5ea8" stroke="#0f3d73" stroke-width="3"/>`;
+  s += `<rect x="118" y="128" width="84" height="74" rx="6" fill="#151515"/>`;
+  s += `<rect x="268" y="116" width="104" height="96" rx="6" fill="#c3c8cd" stroke="#8a9096" stroke-width="2"/>`;
+  s += `<text x="320" y="172" font-size="15" text-anchor="middle" fill="#333" font-weight="bold">USB</text>`;
+  s += `<rect x="230" y="440" width="70" height="320" rx="4" fill="#202020"/>`;
+  s += `<text x="265" y="610" font-size="30" fill="#fff" font-weight="bold" text-anchor="middle" transform="rotate(-90 265 600)">UNO</text>`;
+  s += `<text x="260" y="890" font-size="20" fill="#fff" font-weight="bold" text-anchor="middle">ARDUINO</text>`;
+  // headers
+  s += `<rect x="107" y="316" width="22" height="184" rx="3" fill="#111"/><rect x="107" y="546" width="22" height="158" rx="3" fill="#111"/>`;
+  s += `<rect x="391" y="246" width="22" height="210" rx="3" fill="#111"/><rect x="391" y="486" width="22" height="210" rx="3" fill="#111"/>`;
+  for(const k in L){ const y=L[k]; const h=hl['L:'+k];
+    s += `<rect x="${LX-5}" y="${y-5}" width="10" height="10" fill="#555"/>`;
+    s += `<text x="138" y="${y+6}" font-size="${h?19:15}" fill="${h?'#ffeb3b':'#dfe9f7'}" font-weight="${h?'bold':'normal'}">${Lname[k]}</text>`;
+    if(h) s += `<circle cx="${LX}" cy="${y}" r="13" fill="none" stroke="#ffeb3b" stroke-width="3"/>`;
+  }
+  for(const k in R){ const y=R[k]; const h=hl['R:'+k];
+    s += `<rect x="${RX-5}" y="${y-5}" width="10" height="10" fill="#555"/>`;
+    s += `<text x="382" y="${y+6}" font-size="${h?19:15}" fill="${h?'#ffeb3b':'#dfe9f7'}" font-weight="${h?'bold':'normal'}" text-anchor="end">${Rname[k]}</text>`;
+    if(h) s += `<circle cx="${RX}" cy="${y}" r="13" fill="none" stroke="#ffeb3b" stroke-width="3"/>`;
+  }
+  s += `<text x="138" y="305" font-size="13" fill="#9fc0e8">POWER</text>`;
+  s += `<text x="138" y="537" font-size="13" fill="#9fc0e8">ANALOG IN</text>`;
+  s += `<text x="382" y="236" font-size="13" fill="#9fc0e8" text-anchor="end">DIGITAL</text>`;
+  return s;
+}
+
+function rails(){
+  let s = `<rect x="450" y="120" width="70" height="975" rx="8" fill="#f4f1e8" stroke="#cfc9b8" stroke-width="2"/>`;
+  for(let y=150;y<=1080;y+=22){ s+=`<rect x="${BLUE-3}" y="${y-3}" width="6" height="6" fill="#b9b2a0"/><rect x="${RED-3}" y="${y-3}" width="6" height="6" fill="#b9b2a0"/>`; }
+  s += `<line x1="${BLUE-12}" y1="140" x2="${BLUE-12}" y2="1085" stroke="#1e63d6" stroke-width="4"/>`;
+  s += `<line x1="${RED+12}" y1="140" x2="${RED+12}" y2="1085" stroke="#e53935" stroke-width="4"/>`;
+  s += `<text x="${BLUE}" y="110" font-size="30" font-weight="bold" fill="#1e63d6" text-anchor="middle">−</text>`;
+  s += `<text x="${RED}" y="110" font-size="30" font-weight="bold" fill="#e53935" text-anchor="middle">+</text>`;
+  s += `<text x="485" y="1118" font-size="15" text-anchor="middle" fill="#555">protoboard</text>`;
+  return s;
+}
+
+function novo(x,y,w,h){ return `<rect x="${x-8}" y="${y-8}" width="${w+16}" height="${h+16}" rx="14" fill="none" stroke="#ffc107" stroke-width="5" stroke-dasharray="12 7"/>`; }
+
+function lcd(isNew){
+  let s = isNew?novo(690,150,290,160):'';
+  s += `<text x="835" y="164" font-size="18" font-weight="bold" text-anchor="middle" fill="#145c29">DISPLAY (visto por trás)</text>`;
+  s += `<rect x="690" y="172" width="290" height="134" rx="8" fill="#1f8f3f" stroke="#145c29" stroke-width="2"/>`;
+  s += `<rect x="702" y="182" width="130" height="114" rx="4" fill="#151515"/>`;
+  s += `<rect x="780" y="190" width="40" height="40" rx="3" fill="#1e63d6"/><circle cx="800" cy="210" r="11" fill="#e0e0e0"/><line x1="793" y1="210" x2="807" y2="210" stroke="#555" stroke-width="3"/>`;
+  [['GND',205],['VCC',230],['SDA',255],['SCL',280]].forEach(([t,y])=>{
+    s += `<rect x="680" y="${y-4}" width="22" height="8" fill="#d4af37"/>`;
+    s += `<text x="712" y="${y+6}" font-size="16" fill="#fff" font-weight="bold">${t}</text>`;
+  });
+  return s;
+}
+function rfid(isNew){
+  let s = isNew?novo(700,350,280,262):'';
+  s += `<text x="840" y="343" font-size="18" font-weight="bold" text-anchor="middle" fill="#163a7a">LEITOR RFID (RC522)</text>`;
+  s += `<rect x="700" y="352" width="280" height="258" rx="10" fill="#1f4fa8" stroke="#163a7a" stroke-width="2"/>`;
+  for(let r=20;r<=80;r+=20) s += `<path d="M ${880-r} 520 A ${r} ${r} 0 0 1 ${880+r} 520" fill="none" stroke="#cfe0ff" stroke-width="4"/>`;
+  s += `<circle cx="880" cy="520" r="6" fill="#cfe0ff"/>`;
+  [['SDA',380],['SCK',405],['MOSI',430],['MISO',455],['IRQ',480],['GND',505],['RST',530],['3.3V',555]].forEach(([t,y])=>{
+    s += `<rect x="680" y="${y-4}" width="22" height="8" fill="#d4af37"/>`;
+    s += `<text x="712" y="${y+6}" font-size="16" fill="#fff" font-weight="bold">${t}</text>`;
+  });
+  s += `<rect x="752" y="469" width="112" height="22" rx="4" fill="#ffebee"/><text x="758" y="486" font-size="15" fill="#d32f2f" font-weight="bold">← não ligar</text>`;
+  return s;
+}
+function buzzer(isNew){
+  let s = isNew?novo(772,648,96,112):'';
+  s += `<text x="900" y="680" font-size="18" font-weight="bold" fill="#222">BUZZER</text>`;
+  s += `<text x="900" y="702" font-size="14" fill="#555">(espetado na</text><text x="900" y="719" font-size="14" fill="#555">protoboard)</text>`;
+  s += `<line x1="806" y1="725" x2="806" y2="752" stroke="#999" stroke-width="4"/><line x1="834" y1="725" x2="834" y2="746" stroke="#999" stroke-width="4"/>`;
+  s += `<circle cx="820" cy="698" r="38" fill="#151515"/><circle cx="820" cy="698" r="8" fill="#333"/>`;
+  s += `<text x="800" y="680" font-size="20" fill="#fff" font-weight="bold">+</text>`;
+  return s;
+}
+function servo(isNew){
+  let s = isNew?novo(752,820,218,100):'';
+  s += `<text x="905" y="830" font-size="18" font-weight="bold" text-anchor="middle" fill="#1a3f8f">SERVO</text>`;
+  s += `<rect x="850" y="842" width="115" height="62" rx="6" fill="#2b59c3" stroke="#1a3f8f" stroke-width="2"/>`;
+  s += `<rect x="930" y="848" width="26" height="26" rx="13" fill="#eee"/>`;
+  s += `<path d="M850 862 C 820 862, 810 850, 786 850" stroke="#5d4037" stroke-width="5" fill="none"/>`;
+  s += `<path d="M850 873 C 820 873, 810 875, 786 875" stroke="#e53935" stroke-width="5" fill="none"/>`;
+  s += `<path d="M850 884 C 820 884, 810 900, 786 900" stroke="#ff8f00" stroke-width="5" fill="none"/>`;
+  s += `<rect x="760" y="836" width="26" height="78" rx="3" fill="#151515"/>`;
+  s += `<text x="773" y="935" font-size="13" text-anchor="middle" fill="#555">conector</text>`;
+  return s;
+}
+
+// ---------------------------------------------------------------- step pages
+const STEPS = {
+ 1:{titulo:'Energia da protoboard', sub:'2 fios macho-macho. Eles levam 5V e GND do Arduino para as linhas compridas da protoboard. Todas as outras peças vão pegar energia daqui.',
+    dicas:[['ok','Depois deste passo: a linha <b style="color:#e53935">VERMELHA</b> = 5V e a linha <b style="color:#1e63d6">AZUL</b> = GND, de cima a baixo.'],
+           ['warn','Usem as duas linhas do <b>mesmo lado</b> da protoboard (o lado mais perto do Arduino).']]},
+ 2:{titulo:'Display LCD', sub:'4 fios macho-fêmea. A ponta com <b>buraquinho</b> encaixa nos pinos da plaquinha preta atrás do display.',
+    dicas:[['ok','<b>Testar:</b> Diagnóstico, digitar <b class="big">1</b>. Deve aparecer "LCD OK!" na tela.'],
+           ['warn','Só acendeu a luz, sem letras? Girem o parafusinho do <b>quadrado azul</b> atrás do display.']]},
+ 3:{titulo:'Leitor RFID', sub:'7 fios macho-fêmea. Leiam o nome escrito ao lado de cada pino do leitor; o pino <b>IRQ</b> fica sem fio.',
+    dicas:[['danger','⚠️ O fio <b>13 (3.3V)</b> vai no pino <b>3.3V</b> do Arduino. No 5V o leitor <b>queima</b>!'],
+           ['ok','<b>Testar:</b> Diagnóstico, digitar <b class="big">2</b> e encostar um chaveiro. Anotem o número de cada chaveiro.']]},
+ 4:{titulo:'Buzzer', sub:'2 fios macho-macho. Espetem o buzzer na protoboard, cada perninha numa fileira diferente; o fio encaixa na <b>mesma fileira</b> da perninha.',
+    dicas:[['warn','A perninha <b>mais longa</b> (ou com o sinal <b>+</b> em cima) vai no pino 4.'],
+           ['ok','<b>Testar:</b> Diagnóstico, digitar <b class="big">4</b>. Devem tocar 3 bips.']]},
+ 5:{titulo:'Servo (a trava)', sub:'3 fios macho-macho, encaixados no conector preto do servo.',
+    dicas:[['warn','Marrom = GND, vermelho = 5V, laranja = sinal. Confiram as cores antes de ligar.'],
+           ['ok','<b>Testar:</b> Diagnóstico, digitar <b class="big">3</b>. O braço gira e volta. Depois digitem <b class="big">0</b> para testar tudo junto.']]},
+ 7:{titulo:'Visão geral: tudo montado', sub:'Os 18 fios juntos. Usem esta imagem para conferir no final.',
+    dicas:[['danger','Antes de ligar o USB: o fio <b>13</b> está no <b>3.3V</b>? Nenhum fio liga 5V direto no GND?'],
+           ['ok','<b>Teste final:</b> Diagnóstico, digitar <b class="big">0</b>. O resumo mostra qual peça falhou, se alguma falhar.']]},
+};
+
+function stepPage(step){
+  const st = STEPS[step];
+  const current = step===7 ? WIRES : WIRES.filter(w=>w.s===step);
+  const prev = step===7 ? [] : WIRES.filter(w=>w.s<step);
+  const hl = {}; current.forEach(w=>{ if(w.pin) hl[w.pin]=1; });
+  let svg = `<svg width="1000" height="1175" viewBox="0 0 1000 1175" xmlns="http://www.w3.org/2000/svg" font-family="Arial,Helvetica,sans-serif">`;
+  svg += rails() + arduino(hl);
+  const show = s => step===7 || step>=s;
+  if(show(2)) svg += lcd(step===2);
+  if(show(3)) svg += rfid(step===3);
+  if(show(4)) svg += buzzer(step===4);
+  if(show(5)) svg += servo(step===5);
+  prev.forEach(w=>svg+=wireSvg(w,'fade'));
+  current.forEach(w=>svg+=wireSvg(w,'full'));
+  current.forEach(w=>svg+=wireBadges(w));
+  svg += `<text x="20" y="1165" font-size="15" fill="#777">Arduino visto de cima, com o USB para cima (como na caixa de madeira).${step!==7 && step>1?' Fios cinza = passos anteriores.':''}</text>`;
+  svg += `</svg>`;
+
+  let rows = current.map(w=>`<tr><td><span class="badge" style="background:${w.c}">${w.n}</span></td><td>${w.de}</td><td>→</td><td>${w.para}</td><td style="font-size:15px;color:#666">${w.tipo}</td></tr>`).join('');
+  const titleStep = step===7 ? 'CONFERÊNCIA FINAL' : `PASSO ${step} DE 5`;
+  return `<div class="top"><div class="passo">${titleStep}</div><h1>${st.titulo}</h1><div class="sub">${st.sub}</div></div>
+   ${svg}
+   <table><tr><th>Fio</th><th>De</th><th></th><th>Para</th><th>Tipo</th></tr>${rows}</table>
+   ${st.dicas.map(([k,t])=>`<div class="tip ${k}">${t}</div>`).join('')}`;
+}
+
+// ---------------------------------------------------------------- step 0: how the protoboard works
+function step0(){
+  let s = `<svg width="1000" height="880" viewBox="0 0 1000 880" xmlns="http://www.w3.org/2000/svg" font-family="Arial,Helvetica,sans-serif">`;
+  s += `<rect x="110" y="60" width="600" height="770" rx="12" fill="#f4f1e8" stroke="#cfc9b8" stroke-width="2"/>`;
+  // rails
+  s += `<rect x="130" y="75" width="80" height="740" rx="8" fill="#fde7e7" opacity=".0"/>`;
+  s += `<line x1="140" y1="80" x2="140" y2="810" stroke="#1e63d6" stroke-width="4"/><line x1="200" y1="80" x2="200" y2="810" stroke="#e53935" stroke-width="4"/>`;
+  s += `<rect x="186" y="84" width="28" height="722" rx="12" fill="#e53935" opacity=".16"/>`;
+  for(let y=100;y<=790;y+=30){ s+=`<rect x="152" y="${y-4}" width="8" height="8" fill="#9e9787"/><rect x="180" y="${y-4}" width="8" height="8" fill="#9e9787"/>`; }
+  s += `<text x="140" y="50" font-size="30" font-weight="bold" fill="#1e63d6" text-anchor="middle">−</text><text x="200" y="50" font-size="30" font-weight="bold" fill="#e53935" text-anchor="middle">+</text>`;
+  const cols1=[270,310,350,390,430], cols2=[530,570,610,650,690];
+  const rowsY=[]; for(let i=0;i<13;i++) rowsY.push(110+i*55);
+  // highlight row 2
+  s += `<rect x="252" y="${rowsY[1]-16}" width="196" height="32" rx="14" fill="#ffd54f" opacity=".75"/>`;
+  rowsY.forEach((y,i)=>{
+    cols1.concat(cols2).forEach(x=>{ s+=`<rect x="${x-5}" y="${y-5}" width="10" height="10" fill="#9e9787"/>`; });
+  });
+  s += `<rect x="462" y="80" width="40" height="735" fill="#e6e0d0"/><text x="482" y="450" font-size="14" fill="#777" text-anchor="middle" transform="rotate(-90 482 450)">divisão do meio</text>`;
+  ['a','b','c','d','e'].forEach((t,i)=>s+=`<text x="${cols1[i]}" y="82" font-size="15" fill="#777" text-anchor="middle">${t}</text>`);
+  ['f','g','h','i','j'].forEach((t,i)=>s+=`<text x="${cols2[i]}" y="82" font-size="15" fill="#777" text-anchor="middle">${t}</text>`);
+  // buzzer example rows 6 and 8 column c
+  const yA=rowsY[5], yB=rowsY[7];
+  s += `<rect x="252" y="${yA-16}" width="196" height="32" rx="14" fill="#80cbc4" opacity=".6"/>`;
+  s += `<rect x="252" y="${yB-16}" width="196" height="32" rx="14" fill="#b0bec5" opacity=".7"/>`;
+  s += `<circle cx="350" cy="${(yA+yB)/2}" r="44" fill="#151515" opacity=".92"/><text x="350" y="${(yA+yB)/2+6}" font-size="15" fill="#fff" text-anchor="middle" font-weight="bold">BUZZER</text>`;
+  s += `<circle cx="350" cy="${yA}" r="7" fill="#ffeb3b"/><circle cx="350" cy="${yB}" r="7" fill="#ffeb3b"/>`;
+  s += `<text x="350" y="${yA-22}" font-size="15" fill="#222" text-anchor="middle" font-weight="bold">+ (perna longa)</text>`;
+  // wire from row6 col e to the right (pin 4)
+  s += `<polyline points="430,${yA} 760,${yA}" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><polyline points="430,${yA} 760,${yA}" fill="none" stroke="#c0a000" stroke-width="6" stroke-linecap="round"/>`;
+  s += `<text x="770" y="${yA+6}" font-size="18" font-weight="bold" fill="#8d7300">→ pino 4</text>`;
+  // wire from row8 col a to blue rail
+  s += `<polyline points="270,${yB} 156,${yB}" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round"/><polyline points="270,${yB} 156,${yB}" fill="none" stroke="#333" stroke-width="6" stroke-linecap="round"/>`;
+  rowsY.forEach((y,i)=>{ s += `<rect x="219" y="${y-11}" width="24" height="22" rx="4" fill="#f4f1e8"/><text x="238" y="${y+6}" font-size="15" fill="${i===5||i===7?'#000':'#777'}" font-weight="${i===5||i===7?'bold':'normal'}" text-anchor="end">${i+1}</text>`; });
+  s += `<text x="300" y="${yB+38}" font-size="15" fill="#222" font-weight="bold">fileira 8 → linha azul (GND)</text>`;
+  // callouts
+  s += `<text x="740" y="${rowsY[1]-4}" font-size="17" fill="#222" font-weight="bold">Fileira (5 furos)</text><text x="740" y="${rowsY[1]+18}" font-size="16" fill="#444">os 5 furos são ligados</text><text x="740" y="${rowsY[1]+38}" font-size="16" fill="#444">entre si (a até e)</text>`;
+  s += `<text x="740" y="${rowsY[9]}" font-size="17" fill="#222" font-weight="bold">Linhas + e −</text><text x="740" y="${rowsY[9]+22}" font-size="16" fill="#444">ligadas de cima a baixo</text><text x="740" y="${rowsY[9]+44}" font-size="16" fill="#444">(a vermelha está pintada)</text>`;
+  s += `<text x="740" y="${rowsY[11]+10}" font-size="17" fill="#222" font-weight="bold">Lados a–e e f–j</text><text x="740" y="${rowsY[11]+32}" font-size="16" fill="#444">NÃO se ligam (divisão)</text>`;
+  s += `</svg>`;
+  return `<div class="top"><div class="passo">ANTES DE COMEÇAR</div><h1>Como funciona a protoboard</h1><div class="sub">Os furos têm ligações escondidas por baixo. Entender isso evita quase todos os erros.</div></div>
+   ${s}
+   <div class="tip ok"><b>Regra 1:</b> dois fios na <b>mesma fileira</b> (mesmo número, lado a–e) estão ligados. No exemplo, o fio para o pino 4 encosta na perninha + do buzzer porque estão na fileira 6.</div>
+   <div class="tip ok"><b>Regra 2:</b> a linha <b style="color:#e53935">vermelha (+)</b> e a <b style="color:#1e63d6">azul (−)</b> são ligadas de cima a baixo. Qualquer furo delas serve.</div>
+   <div class="tip warn"><b>Regra 3:</b> as duas perninhas de uma peça <b>nunca</b> ficam na mesma fileira (senão ficam em curto). Por isso o buzzer usa as fileiras 6 e 8.</div>`;
+}
+
+const step = parseInt(location.hash.slice(1)||'1',10);
+document.getElementById('page').innerHTML = step===0 ? step0() : stepPage(step);
+</script></body></html>

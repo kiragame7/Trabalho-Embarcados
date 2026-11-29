@@ -17,6 +17,7 @@ administrador (ou segurar o botão por 3 s) abre o menu para cadastrar ou exclui
 | 1 | [`docs/EXPLICACAO_SIMPLES.md`](docs/EXPLICACAO_SIMPLES.md) | **Entender o projeto** sem termos técnicos + perguntas do professor |
 | 2 | [`docs/INVENTARIO.md`](docs/INVENTARIO.md) | O que já temos, o que falta, o que **não** serve |
 | 3 | [`docs/GUIA_WOKWI.md`](docs/GUIA_WOKWI.md) | Simulação no site Wokwi (já funcionou ✅) |
+| ⭐ | [`docs/MONTAGEM_VISUAL.md`](docs/MONTAGEM_VISUAL.md) | **Imagens passo a passo de onde vai cada fio** |
 | 3.5 | [`docs/ESTRATEGIA_DE_TESTES.md`](docs/ESTRATEGIA_DE_TESTES.md) | **Como montar peça por peça testando** (use com o Diagnóstico) |
 | 4 | [`docs/GUIA_MONTAGEM_FISICA.md`](docs/GUIA_MONTAGEM_FISICA.md) | **Montagem real, passo a passo**, com testes |
 | 5 | [`docs/LISTA_COMPONENTES.md`](docs/LISTA_COMPONENTES.md) | Lista de compras original |
