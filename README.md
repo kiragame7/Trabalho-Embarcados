@@ -28,7 +28,8 @@ administrador (ou segurar o botão por 3 s) abre o menu para cadastrar ou exclui
 | Arquivo | O que é |
 |---|---|
 | `firmware/SmartAccess_Final/SmartAccess_Final.ino` | ⭐ **Programa de ENTREGA** (montagem física). Botão e LEDs comentados até comprarmos. |
-| `firmware/SmartAccess/SmartAccess.ino` | Versão completa usada na simulação do Wokwi (`MODO_SIMULACAO 1`) |
+| `wokwi_final/` | ⭐ **Plano B: programa final no Wokwi** (com botão e LEDs) + circuito + roteiro da demonstração |
+| `firmware/SmartAccess/SmartAccess.ino` | Primeira versão (mais complexa), usada nos testes iniciais do Wokwi |
 | `testes/Diagnostico/Diagnostico.ino` | **Testa cada peça ou todas** pelo Monitor Serial e mostra um resumo |
 | `testes/Teste0_Fios/Teste0_Fios.ino` | Testador de fios (buzzer apita se o fio está bom) |
 | `testes/Teste1_LCD/Teste1_LCD.ino` | Teste só do display (descobre o endereço I2C) |
