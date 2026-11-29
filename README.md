@@ -17,6 +17,7 @@ administrador (ou segurar o botão por 3 s) abre o menu para cadastrar ou exclui
 | 1 | [`docs/EXPLICACAO_SIMPLES.md`](docs/EXPLICACAO_SIMPLES.md) | **Entender o projeto** sem termos técnicos + perguntas do professor |
 | 2 | [`docs/INVENTARIO.md`](docs/INVENTARIO.md) | O que já temos, o que falta, o que **não** serve |
 | 3 | [`docs/GUIA_WOKWI.md`](docs/GUIA_WOKWI.md) | Simulação no site Wokwi (já funcionou ✅) |
+| 3.5 | [`docs/ESTRATEGIA_DE_TESTES.md`](docs/ESTRATEGIA_DE_TESTES.md) | **Como montar peça por peça testando** (use com o Diagnóstico) |
 | 4 | [`docs/GUIA_MONTAGEM_FISICA.md`](docs/GUIA_MONTAGEM_FISICA.md) | **Montagem real, passo a passo**, com testes |
 | 5 | [`docs/LISTA_COMPONENTES.md`](docs/LISTA_COMPONENTES.md) | Lista de compras original |
 | — | [`docs/SmartAccess_Guia_Completo.md`](docs/SmartAccess_Guia_Completo.md) | Guia geral (slides, roteiro da apresentação, cronograma) |
@@ -26,6 +27,8 @@ administrador (ou segurar o botão por 3 s) abre o menu para cadastrar ou exclui
 | Arquivo | O que é |
 |---|---|
 | `firmware/SmartAccess/SmartAccess.ino` | **Programa final**. `MODO_SIMULACAO 1` = Wokwi, `0` = físico |
+| `testes/Diagnostico/Diagnostico.ino` | **Testa cada peça ou todas** pelo Monitor Serial e mostra um resumo |
+| `testes/Teste0_Fios/Teste0_Fios.ino` | Testador de fios (buzzer apita se o fio está bom) |
 | `testes/Teste1_LCD/Teste1_LCD.ino` | Teste só do display (descobre o endereço I2C) |
 | `testes/Teste2_RFID/Teste2_RFID.ino` | Teste só do leitor (mostra o UID de cada chaveiro) |
 | `wokwi/diagram.json` | Circuito para colar no Wokwi |
