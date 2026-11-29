@@ -74,6 +74,16 @@ const bool LED_ANODO_COMUM = false;
 const byte ENDERECO_LCD = 0x27;     // Trocar para 0x3F se o LCD nao mostrar nada
 
 // ============================================================================
+//  CONFIGURACAO - MENSAGENS DO DISPLAY (maximo 16 letras por linha, sem acento)
+// ============================================================================
+const char MSG_TITULO[]          = "  SMARTACCESS";     // tela inicial, linha de cima
+const char MSG_AGUARDANDO[]      = "Aproxime cartao";   // tela inicial, linha de baixo
+const char MSG_LIBERADO[]        = "ACESSO LIBERADO";
+const char MSG_LIBERADO_LINHA2[] = "Bem-vindo!";
+const char MSG_NEGADO[]          = "ACESSO NEGADO";
+const char MSG_BLOQUEADO[]       = "  BLOQUEADO!";
+
+// ============================================================================
 //  CONFIGURACAO - TEMPOS (ms) E PARAMETROS
 // ============================================================================
 const unsigned long TEMPO_PORTA_ABERTA = 4000UL;
@@ -465,7 +475,7 @@ void entrarAguardando() {
   mudarEstado(AGUARDANDO);
   servoTrava.write(ANGULO_FECHADO);
   apagarLeds();
-  mostrarTela("  SMARTACCESS", "Aproxime cartao");
+  mostrarTela(MSG_TITULO, MSG_AGUARDANDO);
 }
 
 void entrarPortaAberta() {
@@ -475,7 +485,7 @@ void entrarPortaAberta() {
   ligarLed(PINO_LED_VERMELHO, false);
   ligarLed(PINO_LED_VERDE, true);
   bip(2000, 150);
-  mostrarTela("ACESSO LIBERADO", "Porta aberta");
+  mostrarTela(MSG_LIBERADO, MSG_LIBERADO_LINHA2);
   Serial.println(F("-> ACESSO LIBERADO"));
 }
 
@@ -484,7 +494,7 @@ void entrarAcessoNegado(const char* linha2) {
   ligarLed(PINO_LED_VERDE, false);
   ligarLed(PINO_LED_VERMELHO, true);
   bip(300, 500);
-  mostrarTela("ACESSO NEGADO", linha2);
+  mostrarTela(MSG_NEGADO, linha2);
   Serial.println(F("-> ACESSO NEGADO"));
 }
 
@@ -494,7 +504,7 @@ void entrarBloqueio() {
   ultimoSegundoMostrado = 0;   // forca atualizar a contagem na tela
   ligarLed(PINO_LED_VERDE, false);
   bip(200, 1500);
-  mostrarTela("  BLOQUEADO!", "");
+  mostrarTela(MSG_BLOQUEADO, "");
   Serial.println(F("-> SISTEMA BLOQUEADO por excesso de tentativas"));
 }
 
@@ -716,7 +726,7 @@ void setup() {
 
   lcd.init();
   lcd.backlight();
-  mostrarTela("  SMARTACCESS", " Iniciando...");
+  mostrarTela(MSG_TITULO, " Iniciando...");
 
   servoTrava.attach(PINO_SERVO);
   servoTrava.write(ANGULO_FECHADO);
