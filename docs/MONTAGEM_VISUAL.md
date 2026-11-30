@@ -12,6 +12,7 @@ vai cada fio. **A cor real do seu fio não importa: o que importa é onde ele li
 | 3 | [Leitor RFID (7 fios)](imagens/montagem/3_leitor_rfid.png) | digitar `2` |
 | 4 | [Buzzer (2 fios)](imagens/montagem/4_buzzer.png) | digitar `4` |
 | 5 | [Servo (3 fios)](imagens/montagem/5_servo.png) | digitar `3` |
+| 6a | [Onde ficam os pinos 5, 6 e 7 no Arduino](imagens/montagem/6b_onde_ficam_pinos_5_6_7.png) | - |
 | 6 | [LEDs (4 fios)](imagens/montagem/7_leds.png) | digitar `5` |
 | 7 | [Botão de saída (2 fios)](imagens/montagem/8_botao.png) | digitar `6` |
 | ✔ | [Visão geral: os 18 fios principais](imagens/montagem/6_visao_geral.png) | digitar `0` |
@@ -22,6 +23,7 @@ vai cada fio. **A cor real do seu fio não importa: o que importa é onde ele li
 ![Passo 3](imagens/montagem/3_leitor_rfid.png)
 ![Passo 4](imagens/montagem/4_buzzer.png)
 ![Passo 5](imagens/montagem/5_servo.png)
+![Pinos 5, 6 e 7](imagens/montagem/6b_onde_ficam_pinos_5_6_7.png)
 ![Passo 6](imagens/montagem/7_leds.png)
 ![Passo 7](imagens/montagem/8_botao.png)
 ![Visão geral](imagens/montagem/6_visao_geral.png)

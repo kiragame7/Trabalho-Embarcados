@@ -250,6 +250,30 @@ function step0(){
    <div class="tip warn"><b>Regra 3:</b> as duas perninhas de uma peça <b>nunca</b> ficam na mesma fileira (senão ficam em curto). Por isso o buzzer usa as fileiras 6 e 8.</div>`;
 }
 
-const step = parseInt(location.hash.slice(1)||'1',10);
-document.getElementById('page').innerHTML = step===0 ? step0() : stepPage(step);
+function pinosPage(){
+  const hl = {'R:D5':1,'R:D6':1,'R:D7':1};
+  let svg = `<svg width="1000" height="1000" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg" font-family="Arial,Helvetica,sans-serif">`;
+  svg += arduino(hl);
+  const used = [['D13','13 → leitor (SCK)'],['D12','12 → leitor (MISO)'],['D11','11 → leitor (MOSI)'],['D10','10 → leitor (SDA)'],['D9','9 → leitor (RST)'],['D4','4 → buzzer'],['D3','3 → servo']];
+  const ly = {D4:595, D3:630};
+  used.forEach(([k,t])=>{ const y=R[k], y2=ly[k]||y; svg += `<polyline points="${RX+14},${y} 480,${y} 555,${y2}" fill="none" stroke="#bbb" stroke-width="2"/><text x="565" y="${y2+6}" font-size="17" fill="#888">${t} (já ligado)</text>`; });
+  const novos = [['D7','#f9a825','7 → BOTÃO (fio 23)'],['D6','#e53935','6 → LED VERMELHO (fio 21)'],['D5','#43a047','5 → LED VERDE (fio 19)']];
+  const ny = {D7:450, D6:497, D5:544};
+  novos.forEach(([k,c,t])=>{ const y=R[k], y2=ny[k];
+    svg += `<polyline points="${RX+14},${y} 470,${y} 555,${y2}" fill="none" stroke="${c}" stroke-width="5" stroke-linejoin="round"/>`;
+    svg += `<rect x="558" y="${y2-17}" width="330" height="34" rx="8" fill="${c}"/><text x="573" y="${y2+7}" font-size="19" fill="#fff" font-weight="bold">${t}</text>`; });
+  svg += `<path d="M 470 140 L 470 110 L 320 110" stroke="#333" stroke-width="3" fill="none" marker-end="url(#a)"/>`;
+  svg += `<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs>`;
+  svg += `<text x="480" y="125" font-size="17" fill="#333">USB para cima (como na caixa)</text>`;
+  svg += `<text x="20" y="985" font-size="16" fill="#555">Os números estão escritos na placa, ao lado de cada furinho. O "~" antes do 5 e do 6 faz parte do nome.</text>`;
+  svg += `</svg>`;
+  return `<div class="top"><div class="passo">ONDE FICAM OS PINOS 5, 6 E 7</div><h1>Na fileira de furinhos da direita</h1>
+   <div class="sub">É a mesma fileira onde já estão ligados o servo (3), o buzzer (4) e o leitor (9 a 13). Os pinos 5, 6 e 7 ficam logo acima do 4.</div></div>
+   ${svg}
+   <div class="tip ok">Contem a partir do <b>4</b> (onde está o buzzer), subindo: <b>4 → 5 → 6 → 7</b>. O 7 é o último antes do espaço vazio que separa a fileira.</div>
+   <div class="tip warn">Na placa está escrito <b>~5</b> e <b>~6</b>, com um tracinho ondulado antes. É o mesmo pino 5 e 6.</div>`;
+}
+const raw = location.hash.slice(1)||'1';
+const step = parseInt(raw,10);
+document.getElementById('page').innerHTML = raw==='pinos' ? pinosPage() : (step===0 ? step0() : stepPage(step));
 </script></body></html>
