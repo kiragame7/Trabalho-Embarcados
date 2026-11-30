@@ -13,8 +13,9 @@
    O SmartAccess libera a porta somente para chaveiros RFID cadastrados.
 
    COMO FUNCIONA
-   - Chaveiro cadastrado    -> "ACESSO LIBERADO", bip agudo, a trava abre por 4 s
-   - Chaveiro desconhecido  -> "ACESSO NEGADO", bip grave
+   - Chaveiro cadastrado    -> "ACESSO LIBERADO", LED verde, bip agudo, a trava abre por 4 s
+   - Chaveiro desconhecido  -> "ACESSO NEGADO", LED vermelho, bip grave
+   - Botao de saida         -> abre a porta por dentro
    - 3 erros seguidos       -> sistema bloqueado por 30 s (contagem no display)
    - Chaveiro do CHEFE      -> modo administrador:
         * chaveiro novo         = CADASTRA
@@ -24,10 +25,8 @@
    - Os cadastros ficam salvos na EEPROM (nao apagam ao desligar).
 
    REQUISITOS DO TRABALHO
-   - Entradas digitais : leitor RFID (dados digitais via SPI)
-                         botao de saida no pino 7 (comentado: ainda nao temos o botao)
-   - Saidas digitais   : buzzer (pino 4), servo da trava (pino 3)
-                         LEDs verde/vermelho (comentados: ainda nao temos os LEDs)
+   - Entradas digitais : botao de saida (pino 7) e leitor RFID (dados digitais via SPI)
+   - Saidas digitais   : LED verde (5), LED vermelho (6), buzzer (4), servo da trava (3)
    - Display           : LCD 16x2 com modulo I2C
    - Recurso novo      : leitor RFID RC522 (comunicacao SPI), LCD I2C,
                          servo motor e memoria EEPROM
@@ -40,6 +39,8 @@
    LED verde  : 5 (com resistor)   LED vermelho: 6 (com resistor)
    Botao      : um lado no 7, lado oposto no GND
 
+   BIBLIOTECAS: MFRC522 (GithubCommunity), hd44780 (Bill Perry), Servo
+
    MONITOR SERIAL (9600): digite L = listar cartoes | X = apagar tudo
   =====================================================================
 */
@@ -47,7 +48,8 @@
 #include <SPI.h>
 #include <MFRC522.h>
 #include <Wire.h>
-#include <LiquidCrystal_I2C.h>
+#include <hd44780.h>                        // biblioteca do display: "hd44780" (Bill Perry)
+#include <hd44780ioClass/hd44780_I2Cexp.h>
 #include <Servo.h>
 #include <EEPROM.h>
 
@@ -56,12 +58,11 @@
 #define PINO_RFID_RST  9
 #define PINO_SERVO     3
 #define PINO_BUZZER    4
-// #define PINO_LED_VERDE     5   // descomentar quando tiver os LEDs
-// #define PINO_LED_VERMELHO  6
-// #define PINO_BOTAO         7   // descomentar quando tiver o botao
+#define PINO_LED_VERDE     5
+#define PINO_LED_VERMELHO  6
+#define PINO_BOTAO         7    // botao de saida
 
 // ---------------- CONFIGURACOES ----------------
-#define ENDERECO_LCD    0x27   // se o display nao mostrar nada, tente 0x3F
 #define ANGULO_FECHADO  0      // posicao do servo com a porta trancada
 #define ANGULO_ABERTO   90     // posicao do servo com a porta aberta
 #define TEMPO_ABERTA    4000   // tempo que a porta fica aberta (ms)
@@ -90,7 +91,7 @@
 
 // ---------------- OBJETOS ----------------
 MFRC522 rfid(PINO_RFID_SS, PINO_RFID_RST);
-LiquidCrystal_I2C lcd(ENDERECO_LCD, 16, 2);
+hd44780_I2Cexp lcd;   // display I2C (descobre o endereco sozinho)
 Servo trava;
 
 // ---------------- VARIAVEIS GLOBAIS ----------------
@@ -264,14 +265,14 @@ void apagarTudo() {
 void abrirPorta() {
   Serial.println("-> ACESSO LIBERADO");
   mostrarTela(MSG_LIBERADO, MSG_BEM_VINDO);
-  // digitalWrite(PINO_LED_VERDE, HIGH);
+  digitalWrite(PINO_LED_VERDE, HIGH);
   bipOk();
   trava.write(ANGULO_ABERTO);
 
   delay(TEMPO_ABERTA);
 
   trava.write(ANGULO_FECHADO);
-  // digitalWrite(PINO_LED_VERDE, LOW);
+  digitalWrite(PINO_LED_VERDE, LOW);
   telaInicial();
 }
 
@@ -287,10 +288,10 @@ void negarAcesso() {
   lcd.print("/");
   lcd.print(MAX_TENTATIVAS);
 
-  // digitalWrite(PINO_LED_VERMELHO, HIGH);
+  digitalWrite(PINO_LED_VERMELHO, HIGH);
   bipErro();
   delay(1500);
-  // digitalWrite(PINO_LED_VERMELHO, LOW);
+  digitalWrite(PINO_LED_VERMELHO, LOW);
   telaInicial();
 }
 
@@ -305,11 +306,11 @@ void bloquear() {
     lcd.print("Aguarde ");
     lcd.print(s);
     lcd.print("s  ");
-    // digitalWrite(PINO_LED_VERMELHO, s % 2);   // LED pisca
+    digitalWrite(PINO_LED_VERMELHO, s % 2);   // LED pisca
     delay(1000);
   }
 
-  // digitalWrite(PINO_LED_VERMELHO, LOW);
+  digitalWrite(PINO_LED_VERMELHO, LOW);
   tentativasErradas = 0;
   lerCartao();   // descarta chaveiro encostado durante o bloqueio
   Serial.println("Bloqueio encerrado.");
@@ -379,15 +380,17 @@ void verificarSerial() {
   }
 }
 
-// Botao de saida: abre a porta por dentro (descomentar quando tiver o botao)
-/*
+// Botao de saida: abre a porta por dentro
 void verificarBotaoSaida() {
   if (digitalRead(PINO_BOTAO) == LOW) {   // INPUT_PULLUP: apertado = LOW
+    delay(50);                            // debounce simples
+    while (digitalRead(PINO_BOTAO) == LOW) {
+      // espera soltar o botao
+    }
     Serial.println("Botao de saida apertado");
     abrirPorta();
   }
 }
-*/
 
 
 // =====================================================================
@@ -398,12 +401,11 @@ void setup() {
   Serial.begin(9600);
 
   pinMode(PINO_BUZZER, OUTPUT);
-  // pinMode(PINO_LED_VERDE, OUTPUT);
-  // pinMode(PINO_LED_VERMELHO, OUTPUT);
-  // pinMode(PINO_BOTAO, INPUT_PULLUP);
+  pinMode(PINO_LED_VERDE, OUTPUT);
+  pinMode(PINO_LED_VERMELHO, OUTPUT);
+  pinMode(PINO_BOTAO, INPUT_PULLUP);
 
-  lcd.init();
-  lcd.backlight();
+  lcd.begin(16, 2);   // inicia o display de 16 colunas e 2 linhas
   mostrarTela(MSG_TITULO, " Iniciando...");
 
   trava.attach(PINO_SERVO);
@@ -427,7 +429,7 @@ void setup() {
 
 void loop() {
   verificarSerial();
-  // verificarBotaoSaida();   // descomentar quando tiver o botao
+  verificarBotaoSaida();
 
   if (!lerCartao()) return;   // nenhum chaveiro: volta ao inicio do loop
 
