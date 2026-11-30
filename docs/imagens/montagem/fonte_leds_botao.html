@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>LEDs e botao</title>
+<style>
+body{margin:0;background:#fff;font-family:Arial,Helvetica,sans-serif;color:#1d1d1f}
+#page{width:1000px;padding-bottom:26px;background:#fff}
+.top{background:#13294b;color:#fff;padding:20px 28px 16px}
+.passo{font-size:18px;letter-spacing:1px;color:#ffd54f;font-weight:bold}
+h1{font-size:34px;margin:4px 0 6px}
+.sub{font-size:19px;color:#dfe6f2;line-height:1.35}
+h2{font-size:20px;margin:18px 28px 4px;color:#13294b}
+table{border-collapse:collapse;margin:6px 28px 0;width:944px;font-size:19px}
+td,th{border-bottom:1px solid #ddd;padding:9px 8px;text-align:left;vertical-align:middle}
+th{background:#f2f2f2;font-size:15px;text-transform:uppercase;color:#555}
+.badge{display:inline-block;width:32px;height:32px;border-radius:50%;color:#fff;font-weight:bold;text-align:center;line-height:32px;font-size:17px;border:2px solid #fff;box-shadow:0 0 0 1px #999}
+.tip{margin:14px 28px 0;padding:13px 18px;border-radius:10px;font-size:19px;line-height:1.4}
+.ok{background:#e8f5e9;border:2px solid #43a047}
+.warn{background:#fff3e0;border:2px solid #fb8c00}
+.danger{background:#ffebee;border:2px solid #e53935}
+b.big{font-size:21px}
+</style></head>
+<body><div id="page"></div>
+<script>
+// ------------------------------------------------------------ protoboard geometry
+const COLS = {a:310,b:350,c:390,d:430,e:470,f:550,g:590,h:630,i:670,j:710};
+const FIRST = 30, LAST = 50;
+const rowY = r => 72 + (r - FIRST) * 38;
+const P = (r,c) => [COLS[c], rowY(r)];
+const BLUE_LINE = 195, BLUE_HOLE = 210, RED_HOLE = 240, RED_LINE = 255;
+
+function board(highlightRows){
+  let s = `<rect x="170" y="30" width="590" height="${rowY(LAST)-rowY(FIRST)+80}" rx="12" fill="#f4f1e8" stroke="#cfc9b8" stroke-width="2"/>`;
+  s += `<line x1="${BLUE_LINE}" y1="40" x2="${BLUE_LINE}" y2="${rowY(LAST)+40}" stroke="#1e63d6" stroke-width="4"/>`;
+  s += `<line x1="${RED_LINE}" y1="40" x2="${RED_LINE}" y2="${rowY(LAST)+40}" stroke="#e53935" stroke-width="4"/>`;
+  s += `<text x="${BLUE_LINE}" y="24" font-size="28" font-weight="bold" fill="#1e63d6" text-anchor="middle">−</text>`;
+  s += `<text x="${RED_LINE}" y="24" font-size="28" font-weight="bold" fill="#e53935" text-anchor="middle">+</text>`;
+  s += `<rect x="490" y="40" width="40" height="${rowY(LAST)-rowY(FIRST)+60}" fill="#e6e0d0"/>`;
+  for (const [r,color] of Object.entries(highlightRows)) {
+    const y = rowY(+r);
+    const left = color.side !== 'right', right = color.side === 'right' || color.side === 'both';
+    if (left)  s += `<rect x="292" y="${y-15}" width="196" height="30" rx="14" fill="${color.c}" opacity=".55"/>`;
+    if (right) s += `<rect x="532" y="${y-15}" width="196" height="30" rx="14" fill="${color.c}" opacity=".55"/>`;
+  }
+  for (let r = FIRST; r <= LAST; r++) {
+    const y = rowY(r);
+    s += `<rect x="${BLUE_HOLE-4}" y="${y-4}" width="8" height="8" fill="#9e9787"/><rect x="${RED_HOLE-4}" y="${y-4}" width="8" height="8" fill="#9e9787"/>`;
+    Object.values(COLS).forEach(x => s += `<rect x="${x-5}" y="${y-5}" width="10" height="10" fill="#9e9787"/>`);
+  }
+  Object.entries(COLS).forEach(([k,x]) => s += `<text x="${x}" y="58" font-size="14" fill="#777" text-anchor="middle">${k}</text>`);
+  return s;
+}
+function rowLabels(bold){
+  let s = '';
+  for (let r = FIRST; r <= LAST; r++) {
+    const y = rowY(r), b = bold.includes(r);
+    s += `<rect x="266" y="${y-11}" width="30" height="22" rx="4" fill="#f4f1e8"/>`;
+    s += `<text x="292" y="${y+6}" font-size="15" fill="${b?'#000':'#888'}" font-weight="${b?'bold':'normal'}" text-anchor="end">${r}</text>`;
+  }
+  return s;
+}
+function wire(pts, c, fade){
+  const p = pts.map(q => q.join(',')).join(' ');
+  if (fade) return `<polyline points="${p}" fill="none" stroke="#b0b6bd" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" opacity=".6"/>`;
+  return `<polyline points="${p}" fill="none" stroke="#fff" stroke-width="11" stroke-linejoin="round" stroke-linecap="round"/>` +
+         `<polyline points="${p}" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`;
+}
+function badge(x,y,n,c){
+  return `<circle cx="${x}" cy="${y}" r="15" fill="${c}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+6}" font-size="16" font-weight="bold" fill="#fff" text-anchor="middle">${n}</text>`;
+}
+function pinBox(y, text, c){
+  return `<rect x="8" y="${y-19}" width="128" height="38" rx="8" fill="#1b5ea8" stroke="${c}" stroke-width="4"/><text x="72" y="${y+7}" font-size="17" fill="#fff" font-weight="bold" text-anchor="middle">${text}</text>`;
+}
+function resistor(r1, r2, col, fade){
+  const x = COLS[col], y1 = rowY(r1), y2 = rowY(r2), mid = (y1+y2)/2;
+  let s = `<line x1="${x}" y1="${y1}" x2="${x}" y2="${y2}" stroke="#8d8d8d" stroke-width="3"/>`;
+  s += `<rect x="${x-11}" y="${mid-30}" width="22" height="60" rx="9" fill="${fade?'#e0e0e0':'#e8c99b'}" stroke="#b08850" stroke-width="2"/>`;
+  if (!fade) ['#ff8f00','#1e63d6','#6d4c41','#c9a227'].forEach((b,i)=> s += `<rect x="${x-11}" y="${mid-22+i*12}" width="22" height="6" fill="${b}"/>`);
+  s += `<circle cx="${x}" cy="${y1}" r="5" fill="#8d8d8d"/><circle cx="${x}" cy="${y2}" r="5" fill="#8d8d8d"/>`;
+  return s;
+}
+function led(rLong, rShort, col, color, fade){
+  const x = COLS[col], yL = rowY(rLong), yS = rowY(rShort), cx = 512, cy = (yL+yS)/2;
+  let s = `<line x1="${x}" y1="${yL}" x2="${cx-10}" y2="${cy-6}" stroke="#9a9a9a" stroke-width="3"/>`;
+  s += `<line x1="${x}" y1="${yS}" x2="${cx-10}" y2="${cy+6}" stroke="#9a9a9a" stroke-width="3"/>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="22" fill="${fade?'#ddd':color}" stroke="${fade?'#bbb':'#333'}" stroke-width="2" opacity="${fade?.7:1}"/>`;
+  s += `<circle cx="${cx-7}" cy="${cy-7}" r="6" fill="#fff" opacity=".5"/>`;
+  s += `<circle cx="${x}" cy="${yL}" r="6" fill="#ffeb3b" stroke="#333"/><circle cx="${x}" cy="${yS}" r="6" fill="#ffeb3b" stroke="#333"/>`;
+  if (!fade) {
+    s += `<rect x="540" y="${yL-12}" width="130" height="22" rx="4" fill="#fff" opacity=".9"/><text x="546" y="${yL+5}" font-size="15" font-weight="bold" fill="#000">← + longa (${rLong})</text>`;
+    s += `<rect x="540" y="${yS-10}" width="130" height="22" rx="4" fill="#fff" opacity=".9"/><text x="546" y="${yS+7}" font-size="15" font-weight="bold" fill="#000">← − curta (${rShort})</text>`;
+  }
+  return s;
+}
+function button(rTop, rBot, fade){
+  const y1 = rowY(rTop), y2 = rowY(rBot), xl = COLS.e, xr = COLS.f;
+  let s = `<rect x="${xl-6}" y="${y1-14}" width="${xr-xl+12}" height="${y2-y1+28}" rx="6" fill="${fade?'#ddd':'#2b2b2b'}"/>`;
+  s += `<circle cx="${(xl+xr)/2}" cy="${(y1+y2)/2}" r="18" fill="${fade?'#ccc':'#555'}" stroke="${fade?'#bbb':'#111'}" stroke-width="3"/>`;
+  [[xl,y1],[xr,y1],[xl,y2],[xr,y2]].forEach(([x,y]) => s += `<circle cx="${x}" cy="${y}" r="6" fill="#bdbdbd" stroke="#333"/>`);
+  if (!fade) {
+    s += `<circle cx="${xr}" cy="${y1}" r="8" fill="#ffeb3b" stroke="#333" stroke-width="2"/>`;
+    s += `<circle cx="${xl}" cy="${y2}" r="8" fill="#ffeb3b" stroke="#333" stroke-width="2"/>`;
+  }
+  return s;
+}
+
+// ------------------------------------------------------------ connections
+// LEDs
+const W_LED = [
+  {n:19, c:'#43a047', pts:[[156,rowY(31)],[COLS.a,rowY(31)]], de:'Arduino pino <b>5</b>', para:'Fileira <b>31</b>, coluna a', pin:'Arduino 5'},
+  {n:20, c:'#333333', pts:[[COLS.a,rowY(35)],[BLUE_HOLE,rowY(35)]], de:'Fileira <b>35</b>, coluna a', para:'Linha <b style="color:#1e63d6">AZUL (−)</b>'},
+  {n:21, c:'#e53935', pts:[[156,rowY(38)],[COLS.a,rowY(38)]], de:'Arduino pino <b>6</b>', para:'Fileira <b>38</b>, coluna a', pin:'Arduino 6'},
+  {n:22, c:'#333333', pts:[[COLS.a,rowY(42)],[BLUE_HOLE,rowY(42)]], de:'Fileira <b>42</b>, coluna a', para:'Linha <b style="color:#1e63d6">AZUL (−)</b>'},
+];
+const W_BTN = [
+  {n:23, c:'#f9a825', pts:[[156,rowY(50)+34],[740,rowY(50)+34],[740,rowY(46)],[COLS.j,rowY(46)]], de:'Arduino pino <b>7</b>', para:'Fileira <b>46</b>, coluna <b>j</b> (lado direito)', pin:'Arduino 7', pinY: rowY(50)+34},
+  {n:24, c:'#333333', pts:[[COLS.a,rowY(48)],[BLUE_HOLE,rowY(48)]], de:'Fileira <b>48</b>, coluna a', para:'Linha <b style="color:#1e63d6">AZUL (−)</b>'},
+];
+
+function svgFor(step){
+  const isLed = step === 'leds';
+  const rows = isLed
+    ? {31:{c:'#a5d6a7'},34:{c:'#a5d6a7'},35:{c:'#b0bec5'},38:{c:'#ef9a9a'},41:{c:'#ef9a9a'},42:{c:'#b0bec5'}}
+    : {46:{c:'#ffe082',side:'right'},48:{c:'#b0bec5'}};
+  const H = rowY(LAST) + 104;
+  let s = `<svg width="1000" height="${H}" viewBox="0 0 1000 ${H}" xmlns="http://www.w3.org/2000/svg" font-family="Arial,Helvetica,sans-serif">`;
+  s += board(rows);
+  // parts
+  s += resistor(31, 34, 'c', !isLed) + led(34, 35, 'e', '#43a047', !isLed);
+  s += resistor(38, 41, 'c', !isLed) + led(41, 42, 'e', '#e53935', !isLed);
+  if (!isLed) s += button(46, 48, false);
+  // wires
+  W_LED.forEach(w => s += wire(w.pts, w.c, !isLed));
+  if (!isLed) W_BTN.forEach(w => s += wire(w.pts, w.c, false));
+  s += rowLabels(isLed ? [31,34,35,38,41,42] : [46,48]);
+  const cur = isLed ? W_LED : W_BTN;
+  cur.forEach(w => { const a = w.pts[0], b = w.pts[w.pts.length-1]; s += badge(a[0],a[1],w.n,w.c) + badge(b[0],b[1],w.n,w.c); });
+  cur.filter(w => w.pin).forEach(w => s += pinBox(w.pinY || w.pts[0][1], w.pin, w.c));
+  // callouts
+  if (isLed) {
+    s += `<text x="780" y="${rowY(32)}" font-size="18" font-weight="bold" fill="#2e7d32">LED VERDE</text>`;
+    s += `<text x="780" y="${rowY(32)+22}" font-size="15" fill="#444">resistor: 31 → 34</text>`;
+    s += `<text x="780" y="${rowY(32)+42}" font-size="15" fill="#444">LED: longa 34, curta 35</text>`;
+    s += `<text x="780" y="${rowY(39)}" font-size="18" font-weight="bold" fill="#c62828">LED VERMELHO</text>`;
+    s += `<text x="780" y="${rowY(39)+22}" font-size="15" fill="#444">resistor: 38 → 41</text>`;
+    s += `<text x="780" y="${rowY(39)+42}" font-size="15" fill="#444">LED: longa 41, curta 42</text>`;
+  } else {
+    s += `<text x="780" y="${rowY(45)}" font-size="18" font-weight="bold" fill="#222">BOTÃO</text>`;
+    s += `<text x="780" y="${rowY(45)+22}" font-size="15" fill="#444">atravessa a divisão</text>`;
+    s += `<text x="780" y="${rowY(45)+42}" font-size="15" fill="#444">do meio (e ↔ f)</text>`;
+    s += `<text x="780" y="${rowY(45)+68}" font-size="15" fill="#444">perninhas usadas:</text>`;
+    s += `<text x="780" y="${rowY(45)+88}" font-size="15" fill="#444">em <tspan font-weight="bold">DIAGONAL</tspan> (amarelo)</text>`;
+    s += `<text x="780" y="${rowY(36)}" font-size="15" fill="#999">LEDs (passo anterior)</text>`;
+  }
+  s += `<text x="20" y="${H-8}" font-size="15" fill="#777">Protoboard vista de cima. Os números das fileiras são um exemplo: pode usar qualquer parte livre, mantendo as mesmas distâncias.</text>`;
+  return s + `</svg>`;
+}
+
+function table(ws){
+  return `<table><tr><th>Fio</th><th>De</th><th></th><th>Para</th><th>Tipo</th></tr>` +
+    ws.map(w => `<tr><td><span class="badge" style="background:${w.c}">${w.n}</span></td><td>${w.de}</td><td>→</td><td>${w.para}</td><td style="font-size:15px;color:#666">macho-macho</td></tr>`).join('') + `</table>`;
+}
+
+const step = location.hash.slice(1) || 'leds';
+let html;
+if (step === 'leds') {
+  html = `<div class="top"><div class="passo">PASSO 6 · OPCIONAL</div><h1>LEDs verde e vermelho</h1>
+    <div class="sub">2 LEDs, 2 resistores e 4 fios macho-macho. Tudo espetado numa parte livre da protoboard (lado a–e).</div></div>
+    ${svgFor('leds')}
+    <h2>Peças espetadas na protoboard</h2>
+    <table><tr><th>Peça</th><th>Onde espetar</th></tr>
+      <tr><td>Resistor do verde</td><td>Coluna c: uma perninha na fileira <b>31</b>, a outra na <b>34</b></td></tr>
+      <tr><td>LED <b style="color:#2e7d32">verde</b></td><td>Perninha <b>longa</b> na fileira <b>34</b>, perninha <b>curta</b> na <b>35</b></td></tr>
+      <tr><td>Resistor do vermelho</td><td>Coluna c: uma perninha na fileira <b>38</b>, a outra na <b>41</b></td></tr>
+      <tr><td>LED <b style="color:#c62828">vermelho</b></td><td>Perninha <b>longa</b> na fileira <b>41</b>, perninha <b>curta</b> na <b>42</b></td></tr>
+    </table>
+    <h2>Fios</h2>${table(W_LED)}
+    <div class="tip warn">⚠️ A perninha <b>LONGA</b> do LED fica do lado do <b>resistor</b>. A <b>curta</b> fica do lado do fio que vai para a linha azul. Ao contrário, o LED não acende (mas não queima).</div>
+    <div class="tip ok"><b>Testar:</b> Diagnóstico, digitar <b class="big">5</b>. Acende o verde e depois o vermelho.</div>`;
+} else {
+  html = `<div class="top"><div class="passo">PASSO 7</div><h1>Botão de saída</h1>
+    <div class="sub">1 botão e 2 fios macho-macho. O botão fica <b>atravessando a divisão do meio</b> da protoboard.</div></div>
+    ${svgFor('botao')}
+    <h2>Peça espetada na protoboard</h2>
+    <table><tr><th>Peça</th><th>Onde espetar</th></tr>
+      <tr><td>Botão (4 perninhas)</td><td>Por cima da divisão do meio: 2 perninhas nas fileiras <b>46</b> e <b>48</b> do lado <b>e</b>, e 2 nas fileiras <b>46</b> e <b>48</b> do lado <b>f</b></td></tr>
+    </table>
+    <h2>Fios</h2>${table(W_BTN)}
+    <div class="tip warn">⚠️ Os fios ligam perninhas em <b>DIAGONAL</b> (fileira 46 do lado direito e fileira 48 do lado esquerdo). Assim funciona em qualquer posição do botão.</div>
+    <div class="tip ok"><b>Testar:</b> Diagnóstico, digitar <b class="big">6</b> e apertar 3 vezes. No programa final, o botão <b>abre a porta</b>.</div>`;
+}
+document.getElementById('page').innerHTML = html;
+</script></body></html>
